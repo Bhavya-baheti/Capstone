@@ -1,21 +1,52 @@
-<div class="home-container">
-  <div class="welcome-card">
-    <h1>Welcome to ChatWithDocument</h1>
-    <p>You have successfully logged in! This is where you'll be able to upload and chat with your PDF documents.</p>
-    <div class="features">
-      <div class="feature">
-        <h3>📄 Upload PDFs</h3>
-        <p>Upload your documents securely</p>
+<!-- src/app/home/home.html -->
+<div class="container">
+  <h2>Your Documents</h2>
+ 
+  <!-- Hidden file input -->
+  <input #fileInput type="file" accept="application/pdf" (change)="onFileSelected($event)" multiple style="display:none" />
+ 
+  <div class="controls">
+    <button (click)="triggerFileInput()">Select PDF(s)</button>
+    <!-- Show selected files name(s) -->
+    <div *ngIf="getSelectedFilesArray().length > 0" class="selected-files">
+      <p>Selected Files:</p>
+      <ul>
+        <li *ngFor="let file of getSelectedFilesArray()">
+          {{ file.name }}
+        </li>
+      </ul>
+    </div>
+    <button (click)="uploadFiles()">Upload</button>
+    <button (click)="logout()">Logout</button>
+  </div>
+ 
+  <p *ngIf="uploadMessage" class="message">{{ uploadMessage }}</p>
+ 
+  <ul *ngIf="uploadedFiles.length > 0">
+    <li *ngFor="let f of uploadedFiles">
+      <a [href]="f.path" target="_blank" rel="noopener noreferrer">{{ f.originalName }}</a>
+      <button (click)="startChatWithDocument(f)">Chat with Document</button>
+    </li>
+  </ul>
+ 
+  <p *ngIf="uploadedFiles.length === 0">No documents uploaded yet.</p>
+
+  <!-- Simple split-view placeholder -->
+  <div class="split" *ngIf="showChat">
+    <div class="left">
+      <h3>Document: {{ activeDoc?.originalName }}</h3>
+      <p>Path: {{ activeDoc?.path }}</p>
+      <p>Status: {{ indexStatus }}</p>
+    </div>
+    <div class="right">
+      <h3>Chat</h3>
+      <div class="chat-window">
+        <div *ngFor="let m of messages" class="msg">{{ m }}</div>
       </div>
-      <div class="feature">
-        <h3>💬 Chat with AI</h3>
-        <p>Ask questions about your documents</p>
-      </div>
-      <div class="feature">
-        <h3>📚 Save Conversations</h3>
-        <p>Keep track of your chat history</p>
+      <div class="composer">
+        <input [(ngModel)]="prompt" placeholder="Ask something about the document..." />
+        <button (click)="sendPrompt()">Send</button>
       </div>
     </div>
-    <button class="logout-btn" (click)="logout()">Logout</button>
   </div>
 </div>

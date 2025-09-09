@@ -1,9 +1,13 @@
+// routes/auth.js
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
 const router = Router();
+const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
 
+// register
 router.post('/register', async (req, res) => {
   try {
     const { email, username, password } = req.body || {};
@@ -18,13 +22,23 @@ router.post('/register', async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({ email, username, passwordHash });
-    return res.status(201).json({ id: user._id, email: user.email, username: user.username });
+
+    // issue token on register (optional but convenient)
+    const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '7d' });
+
+    return res.status(201).json({
+      id: user._id,
+      email: user.email,
+      username: user.username,
+      token
+    });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: 'Server error' });
   }
 });
 
+// login
 router.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body || {};
@@ -39,7 +53,10 @@ router.post('/login', async (req, res) => {
     if (!valid) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
-    return res.json({ message: 'Login successful', id: user._id, username: user.username });
+
+    const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '7d' });
+
+    return res.json({ message: 'Login successful', id: user._id, username: user.username, token });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: 'Server error' });
@@ -47,5 +64,3 @@ router.post('/login', async (req, res) => {
 });
 
 export default router;
-
-

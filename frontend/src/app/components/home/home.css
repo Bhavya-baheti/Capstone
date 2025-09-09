@@ -112,3 +112,24 @@
     padding: 0.5rem;
   }
 }
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.chat-window {
+  border: 1px solid #e2e8f0;
+  height: 280px;
+  overflow: auto;
+  padding: 8px;
+  background: #fafafa;
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}

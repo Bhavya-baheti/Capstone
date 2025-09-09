@@ -122,11 +122,11 @@ button:disabled {
   border: 1px solid #fecaca;
 }
 
-.message:not(.error) {
+/* .message:not(.error) {
   background: #f0fdf4;
   color: var(--success);
   border: 1px solid #bbf7d0;
-}
+} */
 
 .muted {
   color: var(--muted);
